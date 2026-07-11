@@ -1,0 +1,311 @@
+/* =========================
+   LogiMail AI Dashboard CSS
+========================= */
+
+
+body {
+
+    background:#f4f6f9;
+
+    font-family:
+    "Segoe UI",
+    Arial,
+    sans-serif;
+
+}
+
+
+
+
+/* Sidebar */
+
+.sidebar {
+
+    width:240px;
+
+    min-height:100vh;
+
+    background:#212529;
+
+}
+
+
+.sidebar h4 {
+
+    font-weight:700;
+
+}
+
+
+
+.sidebar a {
+
+    display:block;
+
+    padding:12px 20px;
+
+    color:white;
+
+    text-decoration:none;
+
+    transition:0.3s;
+
+}
+
+
+
+.sidebar a:hover {
+
+    background:#343a40;
+
+    padding-left:28px;
+
+}
+
+
+
+
+
+
+/* Navbar */
+
+.navbar-brand {
+
+    font-weight:700;
+
+}
+
+
+
+
+
+/* Dashboard Cards */
+
+
+.card {
+
+    border:none;
+
+    border-radius:15px;
+
+}
+
+
+
+
+.stat-card {
+
+    transition:0.3s;
+
+}
+
+
+
+.stat-card:hover {
+
+    transform:translateY(-5px);
+
+}
+
+
+
+
+
+
+/* Email Cards */
+
+
+.email-card {
+
+    cursor:pointer;
+
+    transition:0.3s;
+
+}
+
+
+
+.email-card:hover {
+
+    transform:translateY(-5px);
+
+}
+
+
+
+
+
+
+
+/* Email Content */
+
+
+.email-content {
+
+
+    background:white;
+
+    padding:20px;
+
+    border-radius:10px;
+
+    white-space:pre-wrap;
+
+}
+
+
+
+
+
+.info-box {
+
+
+    background:white;
+
+    padding:15px;
+
+    border-radius:10px;
+
+    border:1px solid #eee;
+
+}
+
+
+
+
+
+
+/* Titles */
+
+
+.dashboard-title {
+
+    font-weight:700;
+
+}
+
+
+
+
+.section-title {
+
+    font-weight:600;
+
+}
+
+
+
+
+
+
+
+/* Badges */
+
+
+.badge-high {
+
+    background:#dc3545;
+
+}
+
+
+
+.badge-medium {
+
+    background:#ffc107;
+
+    color:black;
+
+}
+
+
+
+.badge-low {
+
+    background:#198754;
+
+}
+
+
+
+
+
+.badge-negative {
+
+    background:#dc3545;
+
+}
+
+
+
+.badge-positive {
+
+    background:#198754;
+
+}
+
+
+
+.badge-neutral {
+
+    background:#6c757d;
+
+}
+
+
+
+
+
+
+
+/* Confidence */
+
+
+.progress {
+
+    height:22px;
+
+    border-radius:10px;
+
+}
+
+
+.progress-bar {
+
+    font-size:13px;
+
+}
+
+
+
+
+
+
+/* Tables */
+
+
+.table {
+
+    vertical-align:middle;
+
+}
+
+
+
+
+
+
+/* Mobile */
+
+
+@media(max-width:768px){
+
+
+.sidebar {
+
+    display:none;
+
+}
+
+
+}

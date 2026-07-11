@@ -1,0 +1,522 @@
+{% extends "base.html" %}
+
+
+{% block title %}
+Dashboard - LogiMail AI
+{% endblock %}
+
+
+
+{% block content %}
+
+
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+
+<div>
+
+<h2 class="dashboard-title">
+
+📊 LogiMail AI Operations Dashboard
+
+</h2>
+
+
+<p class="text-muted">
+
+AI powered logistics email intelligence platform
+
+</p>
+
+
+</div>
+
+
+
+<div>
+
+<span class="badge bg-success p-2">
+
+● System Online
+
+</span>
+
+</div>
+
+
+</div>
+
+
+
+
+
+<!-- KPI SECTION -->
+
+
+<div class="row g-4">
+
+
+<div class="col-md-3">
+
+<div class="card shadow-sm stat-card">
+
+<div class="card-body">
+
+
+<h6 class="text-muted">
+
+📩 Total Emails
+
+</h6>
+
+
+<h2 id="totalEmails">
+
+0
+
+</h2>
+
+
+</div>
+
+</div>
+
+</div>
+
+
+
+
+
+<div class="col-md-3">
+
+<div class="card shadow-sm stat-card">
+
+<div class="card-body">
+
+
+<h6 class="text-muted">
+
+🚨 High Priority
+
+</h6>
+
+
+<h2 id="highPriority">
+
+0
+
+</h2>
+
+
+</div>
+
+</div>
+
+</div>
+
+
+
+
+
+<div class="col-md-3">
+
+<div class="card shadow-sm stat-card">
+
+<div class="card-body">
+
+
+<h6 class="text-muted">
+
+🚢 Shipment Delays
+
+</h6>
+
+
+<h2 id="shipmentDelays">
+
+0
+
+</h2>
+
+
+</div>
+
+</div>
+
+</div>
+
+
+
+
+
+<div class="col-md-3">
+
+<div class="card shadow-sm stat-card">
+
+<div class="card-body">
+
+
+<h6 class="text-muted">
+
+🤖 AI Confidence
+
+</h6>
+
+
+<h2 id="aiConfidence">
+
+0%
+
+</h2>
+
+
+</div>
+
+</div>
+
+</div>
+
+
+</div>
+
+
+
+
+
+
+
+<div class="row g-4 mt-1">
+
+
+<div class="col-md-3">
+
+
+<div class="card shadow-sm stat-card">
+
+
+<div class="card-body">
+
+
+<h6 class="text-muted">
+
+⏳ Pending Reply
+
+</h6>
+
+
+<h2 id="pendingReply">
+
+0
+
+</h2>
+
+
+</div>
+
+
+</div>
+
+
+</div>
+
+
+
+
+
+<div class="col-md-3">
+
+
+<div class="card shadow-sm stat-card">
+
+
+<div class="card-body">
+
+
+<h6 class="text-muted">
+
+😡 Negative Sentiment
+
+</h6>
+
+
+<h2 id="negativeSentiment">
+
+0
+
+</h2>
+
+
+</div>
+
+
+</div>
+
+
+</div>
+
+
+
+
+
+<div class="col-md-3">
+
+
+<div class="card shadow-sm stat-card">
+
+
+<div class="card-body">
+
+
+<h6 class="text-muted">
+
+⚠ Missing Information
+
+</h6>
+
+
+<h2 id="missingInformation">
+
+0
+
+</h2>
+
+
+</div>
+
+
+</div>
+
+
+</div>
+
+
+
+
+
+<div class="col-md-3">
+
+
+<div class="card shadow-sm stat-card">
+
+
+<div class="card-body">
+
+
+<h6 class="text-muted">
+
+✉ AI Replies
+
+</h6>
+
+
+<h2 id="completedReplies">
+
+0
+
+</h2>
+
+
+</div>
+
+
+</div>
+
+
+</div>
+
+
+</div>
+<!-- ANALYTICS -->
+
+
+<h3 class="mt-5 mb-3">
+
+📈 AI Analytics
+
+</h3>
+
+
+
+
+
+<div class="row g-4">
+
+
+
+
+
+<div class="col-md-4">
+
+
+<div class="card shadow-sm">
+
+
+<div class="card-body">
+
+
+<h5>
+
+Priority Distribution
+
+</h5>
+
+
+<canvas id="priorityChart"></canvas>
+
+
+</div>
+
+
+</div>
+
+
+</div>
+
+
+
+
+
+
+
+
+<div class="col-md-4">
+
+
+<div class="card shadow-sm">
+
+
+<div class="card-body">
+
+
+<h5>
+
+Sentiment Analysis
+
+</h5>
+
+
+<canvas id="sentimentChart"></canvas>
+
+
+</div>
+
+
+</div>
+
+
+</div>
+
+
+
+
+
+
+
+
+<div class="col-md-4">
+
+
+<div class="card shadow-sm">
+
+
+<div class="card-body">
+
+
+<h5>
+
+Category Analysis
+
+</h5>
+
+
+<canvas id="categoryChart"></canvas>
+
+
+</div>
+
+
+</div>
+
+
+</div>
+
+
+
+
+</div>
+<!-- EMAIL LIST -->
+
+
+<h3 class="mt-5">
+
+📨 Recent AI Processed Emails
+
+</h3>
+
+
+
+
+
+<!-- SEARCH -->
+
+<div class="row mt-3">
+
+
+<div class="col-md-10">
+
+
+<input
+
+id="searchBox"
+
+class="form-control"
+
+placeholder="🔍 Search customer, subject, category, container..."
+
+>
+
+
+</div>
+
+
+
+
+<div class="col-md-2">
+
+
+<button
+
+class="btn btn-dark w-100"
+
+onclick="loadEmails()"
+
+>
+
+🔄 Reset
+
+</button>
+
+
+</div>
+
+
+</div>
+
+
+
+
+
+
+
+
+<!-- EMAIL CARDS -->
+
+
+<div class="row g-4 mt-3"
+
+id="emailContainer">
+
+
+</div>
+{% endblock %}

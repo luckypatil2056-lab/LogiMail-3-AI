@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<title>
+Emails - LogiMail AI
+</title>
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+rel="stylesheet">
+
+
+<link href="/static/css/dashboard.css"
+rel="stylesheet">
+
+
+</head>
+
+
+
+<body class="bg-light">
+
+
+
+<nav class="navbar navbar-dark bg-dark">
+
+
+<div class="container-fluid px-4">
+
+
+<a href="/dashboard"
+class="navbar-brand">
+
+📧 LogiMail AI
+
+</a>
+
+
+<span class="text-white">
+
+Email Management
+
+</span>
+
+
+</div>
+
+
+</nav>
+
+
+
+
+
+
+
+<div class="container-fluid p-4">
+
+
+
+<div class="d-flex justify-content-between align-items-center">
+
+
+<div>
+
+
+<h2 class="dashboard-title">
+
+📩 Email Management
+
+</h2>
+
+
+<p class="text-muted">
+
+Manage AI processed customer emails
+
+</p>
+
+
+</div>
+
+
+
+<a href="/emails/export"
+class="btn btn-success">
+
+⬇ Export CSV
+
+</a>
+
+
+
+</div>
+
+
+
+
+
+
+
+
+
+
+<!-- Filters -->
+
+
+<div class="card shadow-sm mt-4">
+
+
+<div class="card-body">
+
+
+<div class="row g-3">
+
+
+
+<div class="col-md-4">
+
+
+<input
+
+id="search"
+
+class="form-control"
+
+placeholder="🔍 Search emails..."
+
+>
+
+
+</div>
+
+
+
+
+
+
+<div class="col-md-2">
+
+
+<select
+
+id="priorityFilter"
+
+class="form-select">
+
+
+<option value="">
+
+All Priority
+
+</option>
+
+
+<option value="High">
+
+High
+
+</option>
+
+
+<option value="Medium">
+
+Medium
+
+</option>
+
+
+<option value="Low">
+
+Low
+
+</option>
+
+
+</select>
+
+
+</div>
+
+
+
+
+
+
+
+
+<div class="col-md-2">
+
+
+<select
+
+id="sentimentFilter"
+
+class="form-select">
+
+
+<option value="">
+
+All Sentiment
+
+</option>
+
+
+<option value="Positive">
+
+Positive
+
+</option>
+
+
+<option value="Negative">
+
+Negative
+
+</option>
+
+
+<option value="Neutral">
+
+Neutral
+
+</option>
+
+
+</select>
+
+
+</div>
+
+
+
+
+
+
+
+
+<div class="col-md-2">
+
+
+<select
+
+id="categoryFilter"
+
+class="form-select">
+
+
+<option value="">
+
+All Categories
+
+</option>
+
+
+</select>
+
+
+</div>
+
+
+
+</div>
+
+
+</div>
+
+
+</div>
+
+
+
+
+
+
+
+
+
+<!-- Email Table -->
+
+
+
+<div class="card shadow-sm mt-4">
+
+
+<div class="card-body">
+
+
+
+<div class="table-responsive">
+
+
+<table class="table table-hover">
+
+
+<thead class="table-dark">
+
+
+<tr>
+
+
+<th>
+
+Customer
+
+</th>
+
+
+<th>
+
+Subject
+
+</th>
+
+
+<th>
+
+Category
+
+</th>
+
+
+<th>
+
+Priority
+
+</th>
+
+
+<th>
+
+Sentiment
+
+</th>
+
+
+<th>
+
+Confidence
+
+</th>
+
+
+<th>
+
+Action
+
+</th>
+
+
+</tr>
+
+
+</thead>
+
+
+
+<tbody id="emailTable">
+
+
+</tbody>
+
+
+
+</table>
+
+
+
+</div>
+
+
+
+
+</div>
+
+
+</div>
+
+
+
+
+
+
+
+
+
+<!-- Pagination -->
+
+
+<nav class="mt-4">
+
+
+<ul class="pagination justify-content-center"
+
+id="pagination">
+
+
+</ul>
+
+
+</nav>
+
+
+
+
+
+
+
+</div>
+
+
+
+
+
+
+
+
+
+<script>
+
+
+let emails=[];
+
+
+let filteredEmails=[];
+
+
+let currentPage=1;
+
+
+let pageSize=10;
+
+
+
+
+
+
+
+fetch("/emails")
+
+
+.then(response=>response.json())
+
+
+.then(data=>{
+
+
+emails=data;
+
+
+filteredEmails=data;
+
+
+loadCategories();
+
+
+renderTable();
+
+
+});
+
+
+
+
+
+
+
+
+function loadCategories(){
+
+
+let categories=[];
+
+
+emails.forEach(email=>{
+
+
+if(email.category &&
+!categories.includes(email.category))
+
+{
+
+categories.push(email.category);
+
+}
+
+
+});
+
+
+
+let select=document.getElementById(
+"categoryFilter"
+);
+
+
+
+categories.forEach(category=>{
+
+
+select.innerHTML += `
+
+
+<option value="${category}">
+
+${category}
+
+</option>
+
+
+`;
+
+
+});
+
+
+}
+
+
+
+
+
+
+
+
+
+function renderTable(){
+
+
+
+let table=document.getElementById(
+"emailTable"
+);
+
+
+
+table.innerHTML="";
+
+
+
+let start=(currentPage-1)*pageSize;
+
+
+let end=start+pageSize;
+
+
+
+let pageEmails=
+filteredEmails.slice(start,end);
+
+
+
+
+
+pageEmails.forEach(email=>{
+
+
+
+let confidence =
+(email.confidence_score*100)
+.toFixed(2);
+
+
+
+
+table.innerHTML += `
+
+
+<tr>
+
+
+<td>
+
+${email.customer_name ?? "-"}
+
+</td>
+
+
+
+<td>
+
+${email.subject ?? "-"}
+
+</td>
+
+
+
+
+<td>
+
+<span class="badge bg-primary">
+
+${email.category ?? "-"}
+
+</span>
+
+
+</td>
+
+
+
+
+
+
+<td>
+
+${email.priority}
+
+</td>
+
+
+
+
+
+<td>
+
+${email.sentiment}
+
+</td>
+
+
+
+
+
+
+<td>
+
+
+<div class="progress">
+
+
+<div class="progress-bar"
+
+style="width:${confidence}%">
+
+${confidence}%
+
+
+</div>
+
+
+</div>
+
+
+</td>
+
+
+
+
+
+<td>
+
+
+<a href="/dashboard/email/${email.id}"
+
+class="btn btn-sm btn-outline-primary">
+
+View
+
+</a>
+
+
+</td>
+
+
+
+</tr>
+
+
+`;
+
+
+
+});
+
+
+
+renderPagination();
+
+
+}
+
+
+
+
+
+
+
+
+
+function renderPagination(){
+
+
+let pages=Math.ceil(
+filteredEmails.length/pageSize
+);
+
+
+
+let pagination=document.getElementById(
+"pagination"
+);
+
+
+
+pagination.innerHTML="";
+
+
+
+for(let i=1;i<=pages;i++){
+
+
+pagination.innerHTML += `
+
+
+<li class="page-item">
+
+
+<button class="page-link"
+
+onclick="changePage(${i})">
+
+${i}
+
+</button>
+
+
+</li>
+
+
+`;
+
+
+}
+
+
+}
+
+
+
+
+
+
+function changePage(page){
+
+
+currentPage=page;
+
+
+renderTable();
+
+
+}
+
+
+
+
+
+
+
+
+
+function applyFilters(){
+
+
+
+let search=
+document.getElementById(
+"search"
+)
+.value
+.toLowerCase();
+
+
+
+let priority=
+document.getElementById(
+"priorityFilter"
+)
+.value;
+
+
+
+let sentiment=
+document.getElementById(
+"sentimentFilter"
+)
+.value;
+
+
+
+let category=
+document.getElementById(
+"categoryFilter"
+)
+.value;
+
+
+
+
+
+filteredEmails=emails.filter(email=>{
+
+
+return (
+
+
+(
+!search ||
+
+(email.customer_name??"")
+.toLowerCase()
+.includes(search)
+
+||
+
+(email.subject??"")
+.toLowerCase()
+.includes(search)
+
+)
+
+
+
+&&
+
+
+
+(
+!priority ||
+
+email.priority==priority
+
+)
+
+
+
+&&
+
+
+
+(
+!sentiment ||
+
+email.sentiment==sentiment
+
+)
+
+
+
+&&
+
+
+
+(
+!category ||
+
+email.category==category
+
+)
+
+
+);
+
+
+});
+
+
+
+currentPage=1;
+
+
+renderTable();
+
+
+}
+
+
+
+
+
+
+
+
+document.querySelectorAll(
+"select,input"
+)
+.forEach(element=>{
+
+
+element.addEventListener(
+"keyup",
+applyFilters
+);
+
+
+element.addEventListener(
+"change",
+applyFilters
+);
+
+
+});
+
+
+
+</script>
+
+
+
+
+
+</body>
+
+
+</html>
