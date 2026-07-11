@@ -1,26 +1,26 @@
 class EmailValidator:
+    """
+    Validates extracted logistics information
+    and returns missing required fields.
+    """
 
     @staticmethod
-    def find_missing(details: dict[str, str | None]) -> str:
+    def find_missing(
+        details: dict[str, str | None]
+    ) -> list[str]:
 
-        missing = []
+        required_fields = {
+            "Container Number": details.get("container_number"),
+            "Booking Number": details.get("booking_number"),
+            "Bill of Lading": details.get("bill_of_lading"),
+            "Port": details.get("port"),
+            "ETA": details.get("eta"),
+        }
 
-        if not details["container_number"]:
-            missing.append("Container Number")
+        missing = [
+            field
+            for field, value in required_fields.items()
+            if not value
+        ]
 
-        if not details["booking_number"]:
-            missing.append("Booking Number")
-
-        if not details["bill_of_lading"]:
-            missing.append("Bill of Lading")
-
-        if not details["port"]:
-            missing.append("Port")
-
-        if not details["eta"]:
-            missing.append("ETA")
-
-        if not missing:
-            return "None"
-
-        return ", ".join(missing)
+        return missing

@@ -63,6 +63,13 @@ class Email(Base):
         default=EmailStatus.NEW
     )
 
+    # Thread Detection
+    thread_id: Mapped[str | None] = mapped_column(
+        String(100),
+        nullable=True,
+        index=True
+    )
+
     container_number: Mapped[str | None] = mapped_column(
         String(20),
         nullable=True
@@ -88,12 +95,19 @@ class Email(Base):
         nullable=True
     )
 
+    # Generic validator output
     missing_fields: Mapped[str | None] = mapped_column(
         Text,
         nullable=True
     )
 
-    # Milestone 10
+    # Category-aware missing information
+    missing_information: Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True
+    )
+
+    # AI generated reply
     auto_reply: Mapped[str | None] = mapped_column(
         Text,
         nullable=True

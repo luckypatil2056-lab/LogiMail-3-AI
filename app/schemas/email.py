@@ -1,9 +1,9 @@
-from pydantic import BaseModel, ConfigDict
 from datetime import datetime
+
+from pydantic import BaseModel, ConfigDict
 
 
 class EmailCreate(BaseModel):
-
     subject: str
     email_body: str
     customer_name: str | None = None
@@ -30,6 +30,9 @@ class EmailResponse(BaseModel):
 
     status: str
 
+    # Milestone 11 - Email Thread Detection
+    thread_id: str | None
+
     created_at: datetime
 
     container_number: str | None
@@ -38,7 +41,11 @@ class EmailResponse(BaseModel):
     port: str | None
     eta: str | None
 
+    # Generic validation output
     missing_fields: str | None
 
-    # Milestone 10
+    # Category-aware missing information
+    missing_information: str | None
+
+    # AI generated reply
     auto_reply: str | None
