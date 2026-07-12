@@ -1,620 +1,122 @@
-// ======================================
-// LogiMail AI Dashboard JavaScript
-// ======================================
+let charts = {};
 
+document.addEventListener("DOMContentLoaded", () => {
+    loadDashboard();
+    document.getElementById("emailForm")?.addEventListener("submit", submitEmail);
+    document.getElementById("uploadForm")?.addEventListener("submit", uploadEmail);
+});
 
-let priorityChart;
-let sentimentChart;
-let categoryChart;
+async function loadDashboard() {
+    const response = await fetch("/dashboard/stats");
+    if (!response.ok) return showMessage("Unable to load dashboard statistics.", "danger");
+    const data = await response.json();
+    setText("totalEmails", data.total_emails);
+    setText("criticalHigh", data.critical_high);
+    setText("complaints", data.complaints);
+    setText("awaitingAction", data.awaiting_action);
+    setText("averageConfidence", `${data.average_confidence}%`);
+    drawChart("categoryChart", "bar", data.category_distribution);
+    drawChart("priorityChart", "doughnut", data.priority_distribution);
+    drawChart("sentimentChart", "doughnut", data.sentiment_distribution);
+    drawChart("statusChart", "bar", data.status_distribution);
+    renderRecent(data.recent_emails);
+}
 
-
-
-document.addEventListener(
-    "DOMContentLoaded",
-    function () {
-
-        loadDashboardStats();
-
-        loadEmails();
-
-
-        const searchBox =
-            document.getElementById(
-                "searchBox"
-            );
-
-
-        if (searchBox) {
-
-            searchBox.addEventListener(
-                "keyup",
-                function () {
-
-                    loadEmails(
-                        searchBox.value
-                    );
-
-                }
-            );
-
-        }
-
+async function submitEmail(event) {
+    event.preventDefault();
+    const button = document.getElementById("processButton");
+    button.disabled = true;
+    button.textContent = "Analyzing...";
+    try {
+        const payload = {
+            customer_name: document.getElementById("customerName").value || null,
+            subject: document.getElementById("subject").value,
+            email_body: document.getElementById("emailBody").value,
+        };
+        const response = await fetch("/emails", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(payload),
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(formatApiError(data));
+        showMessage(`Email analyzed as ${data.category}. Opening the result...`, "success");
+        document.getElementById("emailForm").reset();
+        await loadDashboard();
+        window.setTimeout(() => window.location.href = `/dashboard/email/${data.id}`, 500);
+    } catch (error) {
+        showMessage(error.message, "danger");
+    } finally {
+        button.disabled = false;
+        button.textContent = "Analyze and save email";
     }
-);
+}
 
+async function uploadEmail(event) {
+    event.preventDefault();
+    const file = document.getElementById("txtFile").files[0];
+    if (!file) return showMessage("Select a .txt file first.", "warning");
 
+    const button = document.getElementById("uploadButton");
+    button.disabled = true;
+    button.textContent = "Uploading and analyzing...";
 
-
-
-// ======================================
-// Load Dashboard Statistics
-// ======================================
-
-
-async function loadDashboardStats() {
-
+    const form = new FormData();
+    form.append("file", file);
+    const customer = document.getElementById("uploadCustomerName").value.trim();
+    const subject = document.getElementById("uploadSubject").value.trim();
+    if (customer) form.append("customer_name", customer);
+    if (subject) form.append("subject", subject);
 
     try {
-
-
-        const response =
-            await fetch(
-                "/dashboard/stats"
-            );
-
-
-        const data =
-            await response.json();
-
-
-
-        document.getElementById(
-            "totalEmails"
-        ).innerText =
-            data.total_emails;
-
-
-
-        document.getElementById(
-            "highPriority"
-        ).innerText =
-            data.high_priority;
-
-
-
-        document.getElementById(
-            "pendingReply"
-        ).innerText =
-            data.pending_reply;
-
-
-
-        document.getElementById(
-            "negativeSentiment"
-        ).innerText =
-            data.negative_sentiment;
-
-
-
-        document.getElementById(
-            "shipmentDelays"
-        ).innerText =
-            data.shipment_delays;
-
-
-
-        document.getElementById(
-            "missingInformation"
-        ).innerText =
-            data.missing_information;
-
-
-
-        document.getElementById(
-            "completedReplies"
-        ).innerText =
-            data.completed_replies;
-
-
-
-        document.getElementById(
-            "aiConfidence"
-        ).innerText =
-            data.average_confidence;
-
-
-
-        createCharts(data);
-
-
+        const response = await fetch("/emails/upload", {method: "POST", body: form});
+        const data = await response.json();
+        if (!response.ok) throw new Error(formatApiError(data));
+        showMessage(`Uploaded email analyzed as ${data.category}.`, "success");
+        document.getElementById("uploadForm").reset();
+        await loadDashboard();
+        window.setTimeout(() => window.location.href = `/dashboard/email/${data.id}`, 500);
+    } catch (error) {
+        showMessage(error.message, "danger");
+    } finally {
+        button.disabled = false;
+        button.textContent = "Upload and analyze";
     }
+}
 
+function drawChart(id, type, values) {
+    const canvas = document.getElementById(id);
+    if (!canvas || typeof Chart === "undefined") return;
+    if (charts[id]) charts[id].destroy();
+    charts[id] = new Chart(canvas, {
+        type,
+        data: {
+            labels: Object.keys(values),
+            datasets: [{label: "Emails", data: Object.values(values), borderWidth: 1}],
+        },
+        options: {responsive: true, maintainAspectRatio: false, plugins: {legend: {display: type === "doughnut"}}},
+    });
+}
 
-    catch(error) {
-
-
-        console.error(
-            "Dashboard loading error:",
-            error
-        );
-
+function renderRecent(emails) {
+    const tbody = document.getElementById("recentEmailRows");
+    if (!emails.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">No emails processed yet.</td></tr>';
+        return;
     }
-
+    tbody.innerHTML = emails.map(email => `
+        <tr>
+            <td>${formatDate(email.created_at)}</td>
+            <td class="subject-cell"><div class="subject-line">${escapeHtml(email.subject)}</div><div class="customer-line">${escapeHtml(email.customer_name || "Unknown customer")}</div></td>
+            <td>${escapeHtml(email.category)}</td>
+            <td><span class="badge priority-${email.priority.toLowerCase()}">${escapeHtml(email.priority)}</span></td>
+            <td>${escapeHtml(email.status)}</td>
+            <td><a class="btn btn-sm btn-outline-primary" href="/dashboard/email/${email.id}">Review</a></td>
+        </tr>`).join("");
 }
 
-
-
-
-
-
-
-
-
-// ======================================
-// Create Charts
-// ======================================
-
-
-function createCharts(data) {
-
-
-    createPriorityChart(
-        data.priority_distribution
-    );
-
-
-    createSentimentChart(
-        data.sentiment_distribution
-    );
-
-
-    createCategoryChart(
-        data.category_distribution
-    );
-
-}
-
-
-
-
-
-
-
-
-// ======================================
-// Priority Chart
-// ======================================
-
-
-function createPriorityChart(data) {
-
-
-    const ctx =
-        document.getElementById(
-            "priorityChart"
-        );
-
-
-    if (!ctx)
-        return;
-
-
-
-    if(priorityChart)
-        priorityChart.destroy();
-
-
-
-    priorityChart =
-        new Chart(
-            ctx,
-            {
-
-                type: "doughnut",
-
-
-                data: {
-
-                    labels:
-                        Object.keys(data),
-
-
-                    datasets: [
-
-                        {
-
-                            data:
-                                Object.values(data)
-
-                        }
-
-                    ]
-
-                },
-
-
-                options: {
-
-                    responsive:true
-
-                }
-
-            }
-
-        );
-
-}
-
-
-
-
-
-
-
-
-// ======================================
-// Sentiment Chart
-// ======================================
-
-
-function createSentimentChart(data) {
-
-
-    const ctx =
-        document.getElementById(
-            "sentimentChart"
-        );
-
-
-    if(!ctx)
-        return;
-
-
-
-    if(sentimentChart)
-        sentimentChart.destroy();
-
-
-
-    sentimentChart =
-        new Chart(
-            ctx,
-            {
-
-                type:"pie",
-
-
-                data:{
-
-
-                    labels:
-                        Object.keys(data),
-
-
-
-                    datasets:[
-
-                        {
-
-                            data:
-                                Object.values(data)
-
-                        }
-
-                    ]
-
-                },
-
-
-                options:{
-
-                    responsive:true
-
-                }
-
-            }
-
-        );
-
-
-}
-
-
-
-
-
-
-
-
-// ======================================
-// Category Chart
-// ======================================
-
-
-function createCategoryChart(data) {
-
-
-    const ctx =
-        document.getElementById(
-            "categoryChart"
-        );
-
-
-
-    if(!ctx)
-        return;
-
-
-
-    if(categoryChart)
-        categoryChart.destroy();
-
-
-
-
-    categoryChart =
-        new Chart(
-
-            ctx,
-
-            {
-
-                type:"bar",
-
-
-                data:{
-
-
-                    labels:
-                        Object.keys(data),
-
-
-
-                    datasets:[
-
-                        {
-
-                            label:
-                            "Emails",
-
-
-                            data:
-                            Object.values(data)
-
-                        }
-
-                    ]
-
-                },
-
-
-                options:{
-
-
-                    responsive:true,
-
-
-                    scales:{
-
-
-                        y:{
-
-
-                            beginAtZero:true
-
-
-                        }
-
-
-                    }
-
-
-                }
-
-            }
-
-        );
-
-}
-
-
-
-
-
-
-
-
-
-// ======================================
-// Load Email Cards
-// ======================================
-
-
-async function loadEmails(
-    search=""
-) {
-
-
-    try {
-
-
-        let url =
-            "/emails";
-
-
-        if(search.trim() !== "") {
-
-
-            url =
-            "/emails/search?q="
-            +
-            encodeURIComponent(search);
-
-
-        }
-
-
-
-
-        const response =
-            await fetch(url);
-
-
-
-        const emails =
-            await response.json();
-
-
-
-        renderEmails(emails);
-
-
-
-    }
-
-
-    catch(error) {
-
-
-        console.error(
-            "Email loading error:",
-            error
-        );
-
-
-    }
-
-}
-
-
-
-
-
-
-
-
-
-// ======================================
-// Render Email Cards
-// ======================================
-
-
-function renderEmails(emails) {
-
-
-    const container =
-        document.getElementById(
-            "emailContainer"
-        );
-
-
-
-    if(!container)
-        return;
-
-
-
-    container.innerHTML = "";
-
-
-
-    emails.slice(0,12)
-    .forEach(
-
-        email => {
-
-
-            container.innerHTML += `
-
-
-<div class="col-md-4">
-
-
-<div class="card shadow-sm h-100">
-
-
-<div class="card-body">
-
-
-<h5>
-
-${email.subject || "No Subject"}
-
-</h5>
-
-
-<hr>
-
-
-
-<p>
-
-<b>Customer:</b>
-
-${email.customer_name || "-"}
-
-</p>
-
-
-
-<p>
-
-<b>Category:</b>
-
-<span class="badge bg-primary">
-
-${email.category || "-"}
-
-</span>
-
-</p>
-
-
-
-<p>
-
-<b>Priority:</b>
-
-${email.priority || "-"}
-
-</p>
-
-
-
-<p>
-
-<b>Sentiment:</b>
-
-${email.sentiment || "-"}
-
-</p>
-
-
-
-<a href="/dashboard/email/${email.id}"
-
-class="btn btn-outline-primary btn-sm">
-
-View Report
-
-</a>
-
-
-
-</div>
-
-
-</div>
-
-
-</div>
-
-
-`;
-
-        }
-
-    );
-
-
-}
+function setText(id, value) { const el = document.getElementById(id); if (el) el.textContent = value; }
+function showMessage(message, type) { document.getElementById("formMessage").innerHTML = `<div class="alert alert-${type}">${escapeHtml(message)}</div>`; }
+function formatDate(value) { return value ? new Date(value).toLocaleString() : "-"; }
+function formatApiError(data) { return Array.isArray(data.detail) ? data.detail.map(item => item.msg).join(", ") : (data.detail || "Request failed"); }
+function escapeHtml(value) { return String(value ?? "").replace(/[&<>'"]/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[char])); }

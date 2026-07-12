@@ -1,525 +1,92 @@
 {% extends "base.html" %}
-
-
-{% block title %}
-Dashboard - LogiMail AI
-{% endblock %}
-
-
-
+{% block title %}Dashboard - LogiMail AI{% endblock %}
 {% block content %}
-
-
-
-<div class="d-flex justify-content-between align-items-center mb-4">
-
-
-<div>
-
-<h2 class="dashboard-title">
-
-📊 LogiMail AI Operations Dashboard
-
-</h2>
-
-
-<p class="text-muted">
-
-AI powered logistics email intelligence platform
-
-</p>
-
-
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="dashboard-title mb-1">Logistics Email Intelligence Dashboard</h1>
+        <p class="text-muted mb-0">Classify, extract, prioritize and manage shipment emails.</p>
+    </div>
+    <span class="badge text-bg-success p-2">● System Online</span>
 </div>
 
-
-
-<div>
-
-<span class="badge bg-success p-2">
-
-● System Online
-
-</span>
-
-</div>
-
-
-</div>
-
-
-
-
-
-<!-- KPI SECTION -->
-
+<section class="row g-3 mb-4">
+    <div class="col-6 col-lg"><div class="card stat-card"><div class="card-body"><div class="stat-label">Total emails</div><div id="totalEmails" class="stat-value">0</div></div></div></div>
+    <div class="col-6 col-lg"><div class="card stat-card"><div class="card-body"><div class="stat-label">Critical & high</div><div id="criticalHigh" class="stat-value">0</div></div></div></div>
+    <div class="col-6 col-lg"><div class="card stat-card"><div class="card-body"><div class="stat-label">Complaints</div><div id="complaints" class="stat-value">0</div></div></div></div>
+    <div class="col-6 col-lg"><div class="card stat-card"><div class="card-body"><div class="stat-label">Awaiting action</div><div id="awaitingAction" class="stat-value">0</div></div></div></div>
+    <div class="col-6 col-lg"><div class="card stat-card"><div class="card-body"><div class="stat-label">Avg confidence</div><div id="averageConfidence" class="stat-value">0%</div></div></div></div>
+</section>
 
 <div class="row g-4">
+    <section class="col-xl-5">
+        <div class="card h-100">
+            <div class="card-body p-4">
+                <h4 class="mb-3">Process a logistics email</h4>
+                <form id="emailForm">
+                    <div class="mb-3">
+                        <label class="form-label" for="customerName">Customer name</label>
+                        <input class="form-control" id="customerName" maxlength="100" placeholder="Optional">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="subject">Subject</label>
+                        <input class="form-control" id="subject" required minlength="2" maxlength="255" placeholder="Example: Urgent cargo release request">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="emailBody">Email body</label>
+                        <textarea class="form-control" id="emailBody" rows="9" required minlength="10" placeholder="Paste the logistics email here..."></textarea>
+                    </div>
+                    <button id="processButton" class="btn btn-primary w-100" type="submit">Analyze and save email</button>
+                </form>
+                <hr class="my-4">
+                <h6>Or upload a .txt email</h6>
+                <form id="uploadForm" class="row g-2 align-items-end">
+                    <div class="col-md-6">
+                        <label class="form-label" for="uploadCustomerName">Customer name</label>
+                        <input id="uploadCustomerName" class="form-control" maxlength="100" placeholder="Optional">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="uploadSubject">Subject</label>
+                        <input id="uploadSubject" class="form-control" maxlength="255" placeholder="Uses filename when blank">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="txtFile">Text email file</label>
+                        <input id="txtFile" class="form-control" type="file" accept=".txt,text/plain" required>
+                    </div>
+                    <div class="col-12">
+                        <button id="uploadButton" class="btn btn-outline-primary w-100" type="submit">Upload and analyze</button>
+                    </div>
+                </form>
+                <div id="formMessage" class="mt-3"></div>
+            </div>
+        </div>
+    </section>
 
-
-<div class="col-md-3">
-
-<div class="card shadow-sm stat-card">
-
-<div class="card-body">
-
-
-<h6 class="text-muted">
-
-📩 Total Emails
-
-</h6>
-
-
-<h2 id="totalEmails">
-
-0
-
-</h2>
-
-
+    <section class="col-xl-7">
+        <div class="row g-4">
+            <div class="col-md-6"><div class="card chart-card"><div class="card-body"><h6>Emails by category</h6><canvas id="categoryChart"></canvas></div></div></div>
+            <div class="col-md-6"><div class="card chart-card"><div class="card-body"><h6>Priority distribution</h6><canvas id="priorityChart"></canvas></div></div></div>
+            <div class="col-md-6"><div class="card chart-card"><div class="card-body"><h6>Customer sentiment</h6><canvas id="sentimentChart"></canvas></div></div></div>
+            <div class="col-md-6"><div class="card chart-card"><div class="card-body"><h6>Workflow status</h6><canvas id="statusChart"></canvas></div></div></div>
+        </div>
+    </section>
 </div>
 
-</div>
-
-</div>
-
-
-
-
-
-<div class="col-md-3">
-
-<div class="card shadow-sm stat-card">
-
-<div class="card-body">
-
-
-<h6 class="text-muted">
-
-🚨 High Priority
-
-</h6>
-
-
-<h2 id="highPriority">
-
-0
-
-</h2>
-
-
-</div>
-
-</div>
-
-</div>
-
-
-
-
-
-<div class="col-md-3">
-
-<div class="card shadow-sm stat-card">
-
-<div class="card-body">
-
-
-<h6 class="text-muted">
-
-🚢 Shipment Delays
-
-</h6>
-
-
-<h2 id="shipmentDelays">
-
-0
-
-</h2>
-
-
-</div>
-
-</div>
-
-</div>
-
-
-
-
-
-<div class="col-md-3">
-
-<div class="card shadow-sm stat-card">
-
-<div class="card-body">
-
-
-<h6 class="text-muted">
-
-🤖 AI Confidence
-
-</h6>
-
-
-<h2 id="aiConfidence">
-
-0%
-
-</h2>
-
-
-</div>
-
-</div>
-
-</div>
-
-
-</div>
-
-
-
-
-
-
-
-<div class="row g-4 mt-1">
-
-
-<div class="col-md-3">
-
-
-<div class="card shadow-sm stat-card">
-
-
-<div class="card-body">
-
-
-<h6 class="text-muted">
-
-⏳ Pending Reply
-
-</h6>
-
-
-<h2 id="pendingReply">
-
-0
-
-</h2>
-
-
-</div>
-
-
-</div>
-
-
-</div>
-
-
-
-
-
-<div class="col-md-3">
-
-
-<div class="card shadow-sm stat-card">
-
-
-<div class="card-body">
-
-
-<h6 class="text-muted">
-
-😡 Negative Sentiment
-
-</h6>
-
-
-<h2 id="negativeSentiment">
-
-0
-
-</h2>
-
-
-</div>
-
-
-</div>
-
-
-</div>
-
-
-
-
-
-<div class="col-md-3">
-
-
-<div class="card shadow-sm stat-card">
-
-
-<div class="card-body">
-
-
-<h6 class="text-muted">
-
-⚠ Missing Information
-
-</h6>
-
-
-<h2 id="missingInformation">
-
-0
-
-</h2>
-
-
-</div>
-
-
-</div>
-
-
-</div>
-
-
-
-
-
-<div class="col-md-3">
-
-
-<div class="card shadow-sm stat-card">
-
-
-<div class="card-body">
-
-
-<h6 class="text-muted">
-
-✉ AI Replies
-
-</h6>
-
-
-<h2 id="completedReplies">
-
-0
-
-</h2>
-
-
-</div>
-
-
-</div>
-
-
-</div>
-
-
-</div>
-<!-- ANALYTICS -->
-
-
-<h3 class="mt-5 mb-3">
-
-📈 AI Analytics
-
-</h3>
-
-
-
-
-
-<div class="row g-4">
-
-
-
-
-
-<div class="col-md-4">
-
-
-<div class="card shadow-sm">
-
-
-<div class="card-body">
-
-
-<h5>
-
-Priority Distribution
-
-</h5>
-
-
-<canvas id="priorityChart"></canvas>
-
-
-</div>
-
-
-</div>
-
-
-</div>
-
-
-
-
-
-
-
-
-<div class="col-md-4">
-
-
-<div class="card shadow-sm">
-
-
-<div class="card-body">
-
-
-<h5>
-
-Sentiment Analysis
-
-</h5>
-
-
-<canvas id="sentimentChart"></canvas>
-
-
-</div>
-
-
-</div>
-
-
-</div>
-
-
-
-
-
-
-
-
-<div class="col-md-4">
-
-
-<div class="card shadow-sm">
-
-
-<div class="card-body">
-
-
-<h5>
-
-Category Analysis
-
-</h5>
-
-
-<canvas id="categoryChart"></canvas>
-
-
-</div>
-
-
-</div>
-
-
-</div>
-
-
-
-
-</div>
-<!-- EMAIL LIST -->
-
-
-<h3 class="mt-5">
-
-📨 Recent AI Processed Emails
-
-</h3>
-
-
-
-
-
-<!-- SEARCH -->
-
-<div class="row mt-3">
-
-
-<div class="col-md-10">
-
-
-<input
-
-id="searchBox"
-
-class="form-control"
-
-placeholder="🔍 Search customer, subject, category, container..."
-
->
-
-
-</div>
-
-
-
-
-<div class="col-md-2">
-
-
-<button
-
-class="btn btn-dark w-100"
-
-onclick="loadEmails()"
-
->
-
-🔄 Reset
-
-</button>
-
-
-</div>
-
-
-</div>
-
-
-
-
-
-
-
-
-<!-- EMAIL CARDS -->
-
-
-<div class="row g-4 mt-3"
-
-id="emailContainer">
-
-
-</div>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-<script src="/static/js/dashboard.js"></script>
+<section class="card mt-4">
+    <div class="card-body p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h4 class="mb-0">Recent processed emails</h4>
+            <a href="/dashboard/emails" class="btn btn-sm btn-outline-secondary">View all emails</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead><tr><th>Created</th><th>Customer / Subject</th><th>Category</th><th>Priority</th><th>Status</th><th></th></tr></thead>
+                <tbody id="recentEmailRows"><tr><td colspan="6" class="text-center text-muted py-4">No emails processed yet.</td></tr></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', path='js/dashboard.js') }}"></script>
 {% endblock %}

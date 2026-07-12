@@ -1,48 +1,54 @@
-import re
-
-
 class MissingInfoDetector:
-
-    CATEGORY_FIELDS = {
-        "Shipment Delay": [
-            ("Tracking Number", r"\b[A-Z0-9]{8,}\b"),
-            ("Expected Delivery Date", r"\d{1,2}[/-]\d{1,2}[/-]\d{2,4}"),
-            ("Delay Reason", r"(traffic|weather|customs|strike|delay)")
-        ],
-
-        "Order Status": [
-            ("Order ID", r"\bORD\d+\b"),
-            ("Customer Name", r"[A-Z][a-z]+\s[A-Z][a-z]+")
-        ],
-
-        "Payment Issue": [
-            ("Invoice Number", r"\bINV\d+\b"),
-            ("Purchase Order", r"\bPO\d+\b"),
-            ("Amount", r"\$\d+|\d+\s?USD|\d+\s?INR")
-        ],
-
-        "Complaint": [
-            ("Order ID", r"\bORD\d+\b"),
-            ("Damage Description", r"(damaged|broken|missing|crack)"),
-            ("Photo Mention", r"(attached|photo|image|picture)")
-        ],
-
-        "General Inquiry": [
-            ("Customer Name", r"[A-Z][a-z]+\s[A-Z][a-z]+")
-        ]
+    LABELS = {
+        "customer_name": "Customer name",
+        "shipment_reference": "Shipment, container, booking or Bill of Lading number",
+        "origin": "Origin",
+        "destination": "Destination",
+        "shipment_date": "Expected shipment date",
+        "deadline": "Required deadline",
+        "requested_action": "Requested action",
+        "cargo_weight": "Cargo weight",
+        "commodity": "Commodity",
+        "invoice_number": "Invoice number",
     }
 
+    REQUIRED: dict[str, tuple[str, ...]] = {
+        "Freight Enquiry": ("origin", "destination", "cargo_weight", "commodity"),
+        "Booking Request": ("origin", "destination", "shipment_date", "cargo_weight", "commodity"),
+        "Shipment Tracking": ("shipment_reference",),
+        "Documentation": ("shipment_reference", "requested_action"),
+        "Customs Clearance": ("shipment_reference", "requested_action"),
+        "Delivery Issue": ("shipment_reference", "requested_action"),
+        "Payment or Invoice Issue": ("invoice_number", "requested_action"),
+        "Complaint": ("shipment_reference", "requested_action"),
+        "General Enquiry": ("customer_name", "requested_action"),
+    }
+
+    @staticmethod
+    def _has_shipment_reference(extracted: dict[str, str | None]) -> bool:
+        return any(
+            extracted.get(key)
+            for key in ("shipment_number", "container_number", "booking_number", "bill_of_lading")
+        )
+
     @classmethod
-    def detect(cls, category: str, text: str):
+    def detect(
+        cls,
+        category: str,
+        extracted: dict[str, str | None],
+        customer_name: str | None,
+    ) -> list[str]:
+        missing: list[str] = []
 
-        missing = []
+        for field in cls.REQUIRED.get(category, ()): 
+            if field == "customer_name":
+                present = bool(customer_name)
+            elif field == "shipment_reference":
+                present = cls._has_shipment_reference(extracted)
+            else:
+                present = bool(extracted.get(field))
 
-        fields = cls.CATEGORY_FIELDS.get(category, [])
-
-        for field, pattern in fields:
-
-            if not re.search(pattern, text, re.I):
-                missing.append(field)
+            if not present:
+                missing.append(cls.LABELS[field])
 
         return missing
-    

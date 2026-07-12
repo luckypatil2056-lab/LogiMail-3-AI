@@ -1,20 +1,31 @@
-# Python
+.venv/
 __pycache__/
 *.py[cod]
-*.pyo
-
-# Virtual Environment
-.venv/
-
-# macOS
+.pytest_cache/
+.coverage
 .DS_Store
-
-# VS Code
 .vscode/
-
-# Database
+.env
 *.db
-
-# Logs
 logs/
 *.log
+
+# Local environment and runtime files
+.env
+.venv/
+*.db
+logs/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+
+# Local environment and runtime files
+.env
+.venv/
+*.db
+logs/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store

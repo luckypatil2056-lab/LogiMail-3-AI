@@ -1,0 +1,1 @@
+"""LogiMail AI application package."""

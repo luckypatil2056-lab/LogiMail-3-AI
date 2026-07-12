@@ -1,0 +1,152 @@
+[
+  {
+    "customer_name": "Aarav Exports",
+    "subject": "Freight quotation Mumbai to Rotterdam",
+    "email_body": "Please provide a freight quote from Mumbai to Rotterdam for commodity: cotton garments, cargo weight: 8500 KG. Shipment date: 18 July 2026."
+  },
+  {
+    "customer_name": "BlueWave Trading",
+    "subject": "Rate request for Dubai shipment",
+    "email_body": "Kindly share your best freight rate from Nhava Sheva to Dubai. Cargo: industrial pumps. Weight 12 MT. We plan to ship on 22 July 2026."
+  },
+  {
+    "customer_name": "Crest Foods",
+    "subject": "Quotation needed for frozen cargo",
+    "email_body": "Please send a quotation from Chennai to Singapore for commodity: frozen seafood, cargo weight: 5 tonnes, ETD: 25 July 2026."
+  },
+  {
+    "customer_name": "Delta Components",
+    "subject": "Booking request BK-DC78291",
+    "email_body": "Please confirm booking BK-DC78291 from Mumbai to Hamburg. Commodity: auto components, weight 9 MT, shipment date: 20 July 2026."
+  },
+  {
+    "customer_name": "Evergreen Retail",
+    "subject": "Reserve space for August sailing",
+    "email_body": "We need to reserve space from Chennai to Rotterdam. Cargo: packaged textiles, 7 tonnes. Sailing date: 2 August 2026."
+  },
+  {
+    "customer_name": "Falcon Engineering",
+    "subject": "Urgent booking confirmation",
+    "email_body": "Please book shipment SHP-FE83921 from Nhava Sheva to Dubai. Commodity: machine parts, 3500 KG. ETD: tomorrow. Confirm before 4 PM today."
+  },
+  {
+    "customer_name": "Global Mart",
+    "subject": "Container status MSCU1234567",
+    "email_body": "Please provide the latest container status for MSCU1234567. ETA: 19 July 2026."
+  },
+  {
+    "customer_name": "Harbor Textiles",
+    "subject": "Track shipment SHP-HT55019",
+    "email_body": "Can you track shipment SHP-HT55019 and advise its current status and latest location?"
+  },
+  {
+    "customer_name": "Indigo Chemicals",
+    "subject": "ETA update for BL IC998812",
+    "email_body": "Please share an ETA update and current status for BL IC998812 from Dubai to Mumbai."
+  },
+  {
+    "customer_name": "Jupiter Metals",
+    "subject": "Shipping instructions for booking BK-JM77120",
+    "email_body": "Attached are the shipping instructions for booking BK-JM77120. Please review the documents and confirm acceptance."
+  },
+  {
+    "customer_name": "Kaveri Foods",
+    "subject": "Bill of Lading correction BL-KF88310",
+    "email_body": "Please review Bill of Lading BL-KF88310 and correct the consignee address before tomorrow."
+  },
+  {
+    "customer_name": "Lotus Pharma",
+    "subject": "POD request for shipment SHP-LP44018",
+    "email_body": "Please provide proof of delivery for shipment SHP-LP44018 delivered in Mumbai."
+  },
+  {
+    "customer_name": "Metro Imports",
+    "subject": "Urgent customs clearance for container CMAU7654321",
+    "email_body": "Container CMAU7654321 is held by customs in Mumbai. Please complete customs clearance and release cargo before 3 PM today. Demurrage may apply."
+  },
+  {
+    "customer_name": "Nova Electronics",
+    "subject": "Customs inspection documents",
+    "email_body": "Customs has requested additional documents for shipment SHP-NE11082. Please contact the clearance team and advise what is required."
+  },
+  {
+    "customer_name": "Oceanic Machines",
+    "subject": "Cargo release request BL-OM66542",
+    "email_body": "Please arrange cargo release for BL OM66542 after customs clearance in Chennai. This is urgent."
+  },
+  {
+    "customer_name": "Prime Furniture",
+    "subject": "Delivery delay complaint SHP-PF33780",
+    "email_body": "Shipment SHP-PF33780 is delayed and has still not been delivered to Pune. Please investigate the delivery issue and provide a recovery plan."
+  },
+  {
+    "customer_name": "Quantum Auto",
+    "subject": "Damaged cargo in container TGHU9876543",
+    "email_body": "We received damaged cargo in container TGHU9876543 at Mumbai. Please resolve the delivery issue and arrange an inspection."
+  },
+  {
+    "customer_name": "Riverstone Ltd",
+    "subject": "Missing shipment update",
+    "email_body": "Shipment SHP-RS62001 has not been delivered. We urgently need the latest status and expected delivery date."
+  },
+  {
+    "customer_name": "Sunrise Appliances",
+    "subject": "Invoice dispute INV-SA1098",
+    "email_body": "We dispute invoice INV-SA1098 because the freight amount is incorrect. Please review and issue a corrected invoice."
+  },
+  {
+    "customer_name": "Titan Tools",
+    "subject": "Payment issue for invoice INV-TT7712",
+    "email_body": "Our payment for invoice INV-TT7712 was processed, but the account still shows outstanding. Please review the payment issue."
+  },
+  {
+    "customer_name": "Unity Ceramics",
+    "subject": "Overcharged on invoice INV-UC4911",
+    "email_body": "We have been overcharged on invoice INV-UC4911. Kindly investigate and correct the invoice amount."
+  },
+  {
+    "customer_name": "Vertex Exports",
+    "subject": "Formal complaint about repeated delays",
+    "email_body": "This is a formal complaint regarding shipment SHP-VE77190. We are frustrated by repeated delays and no response. Please investigate and escalate."
+  },
+  {
+    "customer_name": "Westline Stores",
+    "subject": "Unacceptable service for container OOLU2468135",
+    "email_body": "The service for container OOLU2468135 is completely unacceptable. We are angry because no delivery update has been provided. Escalate this complaint immediately."
+  },
+  {
+    "customer_name": "Zenith Hardware",
+    "subject": "Complaint regarding missing cargo",
+    "email_body": "We are very disappointed that cargo under BL ZH552910 is missing. Please investigate and provide an urgent resolution."
+  },
+  {
+    "customer_name": "Apex Logistics",
+    "subject": "General enquiry about service coverage",
+    "email_body": "Could you advise whether your logistics service covers deliveries to Nagpur and nearby industrial areas?"
+  },
+  {
+    "customer_name": "Bright Star Pvt Ltd",
+    "subject": "Thank you and operating hours enquiry",
+    "email_body": "Thank you for the excellent support. Please share your documentation team operating hours."
+  },
+  {
+    "customer_name": "Coral Industries",
+    "subject": "Need contact for warehouse team",
+    "email_body": "Please provide the correct contact person for your Mumbai warehouse operations team."
+  },
+  {
+    "customer_name": "Dynasty Foods",
+    "subject": "Missing shipping instructions reminder",
+    "email_body": "Booking BK-DF99120 is approaching the documentation cut-off, but shipping instructions are still pending. Please confirm what documents we must submit before 5 PM today."
+  },
+  {
+    "customer_name": "Eastern Traders",
+    "subject": "Urgent cargo release before flight",
+    "email_body": "Shipment SHP-ET81009 must be released immediately because flight AI 621 departs today. Please release the cargo before 2 PM."
+  },
+  {
+    "customer_name": "Frontier Retail",
+    "subject": "Container status and delayed ETA",
+    "email_body": "Container HLCU1122334 is delayed. Please provide its current status and revised ETA. The customer is waiting urgently."
+  }
+]

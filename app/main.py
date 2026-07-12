@@ -1,29 +1,32 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from app.api.routes import router
+from app.core.config import BASE_DIR, settings
+from app.core.logger import logger
 from app.database.database import engine
-from app.database.base import Base
+from app.database.migrations import initialize_database
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    initialize_database(engine)
+    logger.info("%s %s started", settings.APP_NAME, settings.APP_VERSION)
+    yield
 
 
 app = FastAPI(
-    title="LogiMail AI",
-    description="AI Email Intelligence System",
-    version="1.0"
+    title=settings.APP_NAME,
+    description="Rule-based logistics email classification and action assistant",
+    version=settings.APP_VERSION,
+    lifespan=lifespan,
 )
 
-
-# Create database tables
-Base.metadata.create_all(bind=engine)
-
-
-# API Routes
 app.include_router(router)
-
-
-# Static files
 app.mount(
     "/static",
-    StaticFiles(directory="app/static"),
-    name="static"
+    StaticFiles(directory=str(BASE_DIR / "app" / "static")),
+    name="static",
 )

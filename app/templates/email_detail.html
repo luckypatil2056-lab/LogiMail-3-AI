@@ -1,319 +1,66 @@
 {% extends "base.html" %}
-
-{% block title %}
-Email Report - LogiMail AI
-{% endblock %}
-
+{% block title %}Email #{{ email.id }} - LogiMail AI{% endblock %}
 {% block content %}
-
-<div class="d-flex justify-content-between align-items-center mb-4">
-
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
-
-        <h2 class="dashboard-title">
-            🤖 AI Email Intelligence Report
-        </h2>
-
-        <p class="text-muted">
-            Email ID: #{{ email.id }}
-            <br>
-            Thread ID:
-            <span class="badge bg-dark">{{ email.thread_id }}</span>
-            <br>
-            Created:
-            {{ email.created_at }}
-        </p>
-
+        <a href="/dashboard/emails" class="text-decoration-none">← Back to emails</a>
+        <h1 class="dashboard-title mt-2 mb-1">{{ email.subject }}</h1>
+        <p class="text-muted mb-0">{{ email.customer_name or 'Customer not provided' }} · {{ email.created_at.strftime('%d %b %Y, %I:%M %p') if email.created_at else '' }}</p>
     </div>
-
-    <div>
-
-        <a href="/dashboard/emails"
-           class="btn btn-outline-primary">
-            ← Back Emails
-        </a>
-
-        <button onclick="window.print()"
-                class="btn btn-outline-secondary">
-            🖨 Print
-        </button>
-
+    <div class="d-flex gap-2 align-items-center">
+        <label for="statusSelect" class="small text-muted">Status</label>
+        <select id="statusSelect" class="form-select" data-email-id="{{ email.id }}">{% for item in statuses %}<option value="{{ item }}" {% if email.status == item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select>
     </div>
-
 </div>
 
+<div class="row g-4">
+    <div class="col-xl-7">
+        <div class="card mb-4"><div class="card-body p-4">
+            <h4>Original email</h4><hr><div class="email-content">{{ email.email_body }}</div>
+        </div></div>
 
-<!-- CUSTOMER EMAIL -->
-
-<div class="card shadow-sm">
-
-    <div class="card-body">
-
-        <h3>{{ email.subject }}</h3>
-
-        <hr>
-
-        <p>
-            <b>Customer:</b>
-            {{ email.customer_name }}
-        </p>
-
-        <h5 class="mt-4">
-            📧 Original Email
-        </h5>
-
-        <div class="email-content">
-            {{ email.email_body }}
-        </div>
-
+        <div class="card mb-4"><div class="card-body p-4">
+            <h4>Suggested professional reply</h4><p class="text-muted">Edit and save this reply. The application will not send it automatically.</p>
+            <textarea id="replyText" class="form-control" rows="14">{{ email.auto_reply or '' }}</textarea>
+            <div class="d-flex justify-content-end mt-3"><button id="saveReply" class="btn btn-primary" data-email-id="{{ email.id }}">Save edited reply</button></div>
+            <div id="replyMessage" class="mt-2"></div>
+        </div></div>
     </div>
 
+    <div class="col-xl-5">
+        <div class="card mb-4"><div class="card-body p-4">
+            <h4>Analysis</h4><hr>
+            <dl class="detail-grid">
+                <dt>Category</dt><dd><span class="badge text-bg-primary">{{ email.category }}</span></dd>
+                <dt>Priority</dt><dd><span class="badge priority-{{ email.priority|lower }}">{{ email.priority }}</span></dd>
+                <dt>Reason</dt><dd>{{ email.priority_reason or 'Not available' }}</dd>
+                <dt>Sentiment</dt><dd>{{ email.sentiment }}</dd>
+                <dt>Confidence</dt><dd>{{ (email.confidence_score * 100)|round(0)|int }}%</dd>
+                <dt>Thread ID</dt><dd><code>{{ email.thread_id or '-' }}</code></dd>
+            </dl>
+        </div></div>
+
+        <div class="card mb-4"><div class="card-body p-4">
+            <h4>Extracted shipment information</h4><hr>
+            {% set fields = [
+                ('Shipment number', email.shipment_number), ('Container number', email.container_number),
+                ('Booking number', email.booking_number), ('Bill of Lading', email.bill_of_lading),
+                ('Invoice number', email.invoice_number), ('Origin', email.origin),
+                ('Destination', email.destination), ('Vessel / flight', email.vessel_or_flight),
+                ('Shipment date', email.shipment_date), ('ETA', email.eta), ('Deadline', email.deadline),
+                ('Requested action', email.requested_action), ('Cargo weight', email.cargo_weight),
+                ('Commodity', email.commodity)
+            ] %}
+            <dl class="detail-grid">{% for label, value in fields %}<dt>{{ label }}</dt><dd>{{ value or 'Not found' }}</dd>{% endfor %}</dl>
+        </div></div>
+
+        <div class="card mb-4"><div class="card-body p-4">
+            <h4>Operational action</h4><hr>
+            <h6>Missing information</h6>
+            {% if email.missing_information %}<div class="alert alert-warning">{{ email.missing_information }}</div>{% else %}<div class="alert alert-success">No required information is missing.</div>{% endif %}
+            <h6>Recommended action</h6><p class="mb-0">{{ email.recommended_action or 'Review and assign to the appropriate team.' }}</p>
+        </div></div>
+    </div>
 </div>
-
-
-<div class="row g-4 mt-2">
-
-    <!-- AI Analysis -->
-
-    <div class="col-md-6">
-
-        <div class="card shadow-sm">
-
-            <div class="card-body">
-
-                <h5 class="section-title">
-                    🤖 AI Analysis
-                </h5>
-
-                <hr>
-
-                <p><b>Category</b></p>
-
-                <span class="badge bg-primary">
-                    {{ email.category }}
-                </span>
-
-                <p class="mt-3">
-                    <b>Priority</b>
-                </p>
-
-                {% if email.priority=="High" %}
-
-                    <span class="badge badge-high">
-                        HIGH
-                    </span>
-
-                {% elif email.priority=="Medium" %}
-
-                    <span class="badge badge-medium">
-                        MEDIUM
-                    </span>
-
-                {% else %}
-
-                    <span class="badge badge-low">
-                        LOW
-                    </span>
-
-                {% endif %}
-
-                <p class="mt-3">
-                    <b>Sentiment</b>
-                </p>
-
-                {% if email.sentiment=="Negative" %}
-
-                    <span class="badge badge-negative">
-                        NEGATIVE
-                    </span>
-
-                {% elif email.sentiment=="Positive" %}
-
-                    <span class="badge badge-positive">
-                        POSITIVE
-                    </span>
-
-                {% else %}
-
-                    <span class="badge badge-neutral">
-                        NEUTRAL
-                    </span>
-
-                {% endif %}
-
-                <p class="mt-3">
-                    <b>AI Confidence</b>
-                </p>
-
-                {% set confidence=email.confidence_score * 100 %}
-
-                <div class="progress">
-
-                    <div class="progress-bar confidence-bar"
-                         data-confidence="{{confidence}}">
-
-                        {{confidence|round(2)}}%
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-    </div>
-
-
-    <!-- Logistics -->
-
-    <div class="col-md-6">
-
-        <div class="card shadow-sm">
-
-            <div class="card-body">
-
-                <h5 class="section-title">
-                    📦 Extracted Logistics Data
-                </h5>
-
-                <hr>
-
-                <div class="info-box mb-2">
-                    <b>Container Number</b><br>
-                    {{email.container_number or "-"}}
-                </div>
-
-                <div class="info-box mb-2">
-                    <b>Booking Number</b><br>
-                    {{email.booking_number or "-"}}
-                </div>
-
-                <div class="info-box mb-2">
-                    <b>Bill Of Lading</b><br>
-                    {{email.bill_of_lading or "-"}}
-                </div>
-
-                <div class="info-box mb-2">
-                    <b>Port</b><br>
-                    {{email.port or "-"}}
-                </div>
-
-                <div class="info-box">
-                    <b>ETA</b><br>
-                    {{email.eta or "-"}}
-                </div>
-
-            </div>
-
-        </div>
-
-    </div>
-
-</div>
-
-
-<!-- Validation -->
-
-<div class="card shadow-sm mt-4">
-
-    <div class="card-body">
-
-        <h5>⚠️ Validation Report</h5>
-
-        <hr>
-
-        {% if email.missing_fields and email.missing_fields != "None" %}
-
-            <div class="alert alert-warning">
-                {{ email.missing_fields }}
-            </div>
-
-        {% else %}
-
-            <div class="alert alert-success">
-                ✅ No missing logistics fields detected.
-            </div>
-
-        {% endif %}
-
-    </div>
-
-</div>
-
-
-<!-- Category Missing Information -->
-
-<div class="card shadow-sm mt-4">
-
-    <div class="card-body">
-
-        <h5>
-            📋 Category-Aware Missing Information
-        </h5>
-
-        <hr>
-
-        {% if email.missing_information and email.missing_information != "None" %}
-
-            <div class="alert alert-warning">
-
-                <ul class="mb-0">
-
-                    {% for item in email.missing_information.split(",") %}
-
-                        <li>{{ item.strip() }}</li>
-
-                    {% endfor %}
-
-                </ul>
-
-            </div>
-
-        {% else %}
-
-            <div class="alert alert-success">
-                ✅ All required information is available.
-            </div>
-
-        {% endif %}
-
-    </div>
-
-</div>
-
-
-<!-- Auto Reply -->
-
-<div class="card shadow-sm mt-4 mb-5">
-
-    <div class="card-body">
-
-        <h5>
-            🤖 AI Generated Customer Reply
-        </h5>
-
-        <hr>
-
-        <div class="email-content">
-            {{ email.auto_reply }}
-        </div>
-
-    </div>
-
-</div>
-
-
-<script>
-
-document.querySelectorAll(".confidence-bar").forEach(bar => {
-
-    let value = bar.dataset.confidence;
-
-    bar.style.width = value + "%";
-
-});
-
-</script>
-
 {% endblock %}
+{% block scripts %}<script src="{{ url_for('static', path='js/email_detail.js') }}"></script>{% endblock %}

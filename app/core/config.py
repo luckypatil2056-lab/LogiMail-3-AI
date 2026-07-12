@@ -7,25 +7,22 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 
 class Settings(BaseSettings):
-    APP_NAME: str = "LogiMail-3 AI"
-    APP_VERSION: str = "1.0.0"
+    APP_NAME: str = "LogiMail AI"
+    APP_VERSION: str = "2.0.0"
     DEBUG: bool = True
-
-    DATABASE_URL: str = "sqlite:///./logimail.db"
-
-    SECRET_KEY: str = "ReplaceThisWithALongRandomSecretKey123456789"
-
+    DATABASE_URL: str = f"sqlite:///{BASE_DIR / 'logimail.db'}"
     LOG_LEVEL: str = "INFO"
 
     model_config = SettingsConfigDict(
         env_file=BASE_DIR / ".env",
         env_file_encoding="utf-8",
         case_sensitive=True,
+        extra="ignore",
     )
 
 
 @lru_cache
-def get_settings():
+def get_settings() -> Settings:
     return Settings()
 
 

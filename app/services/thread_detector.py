@@ -3,70 +3,22 @@ import re
 
 
 class EmailThreadDetector:
-    """
-    Generates a thread ID for related logistics emails.
-    Emails with the same shipment/order reference
-    will belong to the same thread.
-    """
+    REFERENCE_PATTERNS = (
+        ("CONT", re.compile(r"\b[A-Z]{4}[ -]?\d{7}\b", re.IGNORECASE)),
+        ("BOOK", re.compile(r"\b(?:BK[-\s]?[A-Z0-9]{5,}|BOOKING(?:\s*(?:NO|NUMBER|#))?[:\s-]*[A-Z0-9-]{5,})\b", re.IGNORECASE)),
+        ("BL", re.compile(r"\b(?:BL[-\s]?[A-Z0-9]{5,}|B/L[:\s-]*[A-Z0-9-]{5,})\b", re.IGNORECASE)),
+        ("SHIP", re.compile(r"\b(?:SHP|SHIP|TRK)[-\s]?[A-Z0-9]{5,}\b", re.IGNORECASE)),
+    )
 
-    @staticmethod
-    def generate(subject: str, body: str) -> str:
-
+    @classmethod
+    def generate(cls, subject: str, body: str) -> str:
         text = f"{subject} {body}"
+        for prefix, pattern in cls.REFERENCE_PATTERNS:
+            match = pattern.search(text)
+            if match:
+                normalized = re.sub(r"[^A-Z0-9]", "", match.group(0).upper())
+                return f"{prefix}-{normalized}"
 
-        # Container Number
-        match = re.search(
-            r"\b[A-Z]{4}\d{7}\b",
-            text,
-            re.IGNORECASE
-        )
-        if match:
-            return f"CONT-{match.group().upper()}"
-
-        # Booking Number
-        match = re.search(
-            r"\bBK\d+\b",
-            text,
-            re.IGNORECASE
-        )
-        if match:
-            return f"BOOK-{match.group().upper()}"
-
-        # Bill Of Lading
-        match = re.search(
-            r"\bBL\d+\b",
-            text,
-            re.IGNORECASE
-        )
-        if match:
-            return f"BL-{match.group().upper()}"
-
-        # Order ID
-        match = re.search(
-            r"\bORD\d+\b",
-            text,
-            re.IGNORECASE
-        )
-        if match:
-            return f"ORD-{match.group().upper()}"
-
-        # Tracking Number
-        match = re.search(
-            r"\bTRK\d+\b",
-            text,
-            re.IGNORECASE
-        )
-        if match:
-            return f"TRK-{match.group().upper()}"
-
-        # Fallback based on subject
-        normalized = re.sub(
-            r"^(re:|fw:|fwd:)\s*",
-            "",
-            subject.strip(),
-            flags=re.IGNORECASE
-        )
-
-        return hashlib.md5(
-            normalized.lower().encode()
-        ).hexdigest()[:12]
+        normalized_subject = re.sub(r"^(?:re|fw|fwd):\s*", "", subject.strip(), flags=re.IGNORECASE)
+        normalized_subject = re.sub(r"\s+", " ", normalized_subject.lower())
+        return "SUBJ-" + hashlib.sha256(normalized_subject.encode("utf-8")).hexdigest()[:12]

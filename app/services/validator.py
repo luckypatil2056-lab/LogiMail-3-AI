@@ -1,26 +1,13 @@
+from app.services.missing_info import MissingInfoDetector
+
+
 class EmailValidator:
-    """
-    Validates extracted logistics information
-    and returns missing required fields.
-    """
+    """Compatibility wrapper retained for older imports."""
 
     @staticmethod
     def find_missing(
-        details: dict[str, str | None]
+        category: str,
+        details: dict[str, str | None],
+        customer_name: str | None = None,
     ) -> list[str]:
-
-        required_fields = {
-            "Container Number": details.get("container_number"),
-            "Booking Number": details.get("booking_number"),
-            "Bill of Lading": details.get("bill_of_lading"),
-            "Port": details.get("port"),
-            "ETA": details.get("eta"),
-        }
-
-        missing = [
-            field
-            for field, value in required_fields.items()
-            if not value
-        ]
-
-        return missing
+        return MissingInfoDetector.detect(category, details, customer_name)
